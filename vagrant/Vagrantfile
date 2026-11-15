@@ -1,0 +1,42 @@
+CONTROL_PUBKEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO4J5v5kJRBVmFwJ1yUxHUib+qGI5V7ide0OHs2aheIy seferek@controlnode"
+
+NODES = [
+  { name: "node1", box: "almalinux/8",        version: nil, ip: "192.168.56.11" },
+  { name: "node2", box: "almalinux/8",        version: nil, ip: "192.168.56.12" },
+  { name: "node3", box: "almalinux/8",        version: nil, ip: "192.168.56.13" },
+  { name: "node4", box: "almalinux/9",        version: nil, ip: "192.168.56.14" },
+  { name: "node5", box: "almalinux/9",        version: nil, ip: "192.168.56.15" },
+  { name: "node6", box: "almalinux/9",        version: nil, ip: "192.168.56.16" },
+  { name: "node7", box: "bento/ubuntu-24.04", version: nil, ip: "192.168.56.17" },
+  { name: "node8", box: "bento/ubuntu-24.04", version: nil, ip: "192.168.56.18" },
+]
+
+Vagrant.configure("2") do |config|
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  config.vm.provision "shell", inline: <<-SHELL
+    install -d -m 700 -o vagrant -g vagrant /home/vagrant/.ssh
+    touch /home/vagrant/.ssh/authorized_keys
+    grep -qxF '#{CONTROL_PUBKEY}' /home/vagrant/.ssh/authorized_keys \
+      || echo '#{CONTROL_PUBKEY}' >> /home/vagrant/.ssh/authorized_keys
+    chown vagrant:vagrant /home/vagrant/.ssh/authorized_keys
+    chmod 600 /home/vagrant/.ssh/authorized_keys
+  SHELL
+
+  NODES.each do |n|
+    config.vm.define n[:name] do |node|
+      node.vm.box         = n[:box]
+      node.vm.box_version = n[:version] if n[:version]
+      node.vm.hostname    = "#{n[:name]}.lab.local"
+      node.vm.network "private_network", ip: n[:ip]
+
+      node.vm.provider "virtualbox" do |vb|
+        vb.name         = "inz_#{n[:name]}"
+        vb.memory       = 1024
+        vb.cpus         = 1
+        vb.linked_clone = true
+        vb.customize ["modifyvm", :id, "--groups", "/inz"]
+      end
+    end
+  end
+end

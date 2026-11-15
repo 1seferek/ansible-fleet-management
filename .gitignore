@@ -1,0 +1,9 @@
+*.retry
+.vault_pass*
+vault_pass*
+*.vault_password
+.vagrant/
+.vscode/
+*.swp
+*~
+__pycache__/
