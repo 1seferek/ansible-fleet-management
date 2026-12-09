@@ -1,3 +1,5 @@
 ---
 ansible_user: vagrant
 ansible_become: true
+
+logserver_address: 192.168.56.30
