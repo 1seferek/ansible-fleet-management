@@ -9,8 +9,8 @@ NODES = [
   { name: "node6",     box: "almalinux/9",        version: "9.8.20260907",  ip: "192.168.56.16", memory: 1024 },
   { name: "node7",     box: "bento/ubuntu-24.04", version: "202510.26.0",   ip: "192.168.56.17", memory: 1024 },
   { name: "node8",     box: "bento/ubuntu-24.04", version: "202510.26.0",   ip: "192.168.56.18", memory: 1024 },
-  { name: "node9",     box: "rhel9-20261205",     version: nil,             ip: "192.168.56.19", memory: 2048 },
-  { name: "node10",    box: "rhel9-20261205",     version: nil,             ip: "192.168.56.20", memory: 2048 },
+  { name: "node9",     box: "rhel9-20261210",     version: nil,             ip: "192.168.56.19", memory: 2048 },
+  { name: "node10",    box: "rhel9-20261210",     version: nil,             ip: "192.168.56.20", memory: 2048 },
   { name: "logserver", box: "almalinux/9",        version: "9.8.20260907",  ip: "192.168.56.30", memory: 1024 },
 ]
 
