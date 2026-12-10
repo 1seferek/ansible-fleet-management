@@ -1,0 +1,6 @@
+name = "rhel9-vagrant"
+description = "RHEL 9 Vagrant box for the lab"
+version = "1.0.0"
+
+[customizations.kernel]
+append = "no_timer_check"
