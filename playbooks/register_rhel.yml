@@ -1,0 +1,13 @@
+---
+- name: Register RHEL nodes with Red Hat
+  hosts: rhel9
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Register with activation key
+      community.general.redhat_subscription:
+        state: present
+        activationkey: "{{ rhsm_activation_key }}"
+        org_id: "{{ rhsm_org_id }}"
+      no_log: true
