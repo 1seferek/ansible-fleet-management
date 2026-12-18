@@ -1,0 +1,5 @@
+---
+base_firewall_packages:
+  - ufw
+base_chrony_service: chrony
+base_ssh_service: ssh

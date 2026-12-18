@@ -1,0 +1,71 @@
+---
+- name: Load distribution variables
+  ansible.builtin.include_vars:
+    file: "{{ ansible_facts['os_family'] }}.yml"
+
+- name: Update apt cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: Install base packages
+  ansible.builtin.package:
+    name: "{{ base_packages + base_firewall_packages }}"
+    state: present
+
+- name: Enable and start chrony
+  ansible.builtin.service:
+    name: "{{ base_chrony_service }}"
+    state: started
+    enabled: true
+
+- name: Enable and start firewalld
+  ansible.builtin.service:
+    name: firewalld
+    state: started
+    enabled: true
+  when: ansible_facts['os_family'] == "RedHat"
+
+- name: Allow SSH in firewalld
+  ansible.posix.firewalld:
+    service: ssh
+    permanent: true
+    immediate: true
+    state: enabled
+  when: ansible_facts['os_family'] == "RedHat"
+
+- name: Allow SSH in ufw
+  community.general.ufw:
+    rule: allow
+    name: OpenSSH
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: Deny incoming traffic by default in ufw
+  community.general.ufw:
+    default: deny
+    direction: incoming
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: Enable ufw
+  community.general.ufw:
+    state: enabled
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: Keep SELinux enforcing
+  ansible.posix.selinux:
+    policy: targeted
+    state: enforcing
+  when: ansible_facts['os_family'] == "RedHat"
+
+- name: Configure SSH daemon
+  ansible.builtin.copy:
+    content: |
+      PasswordAuthentication no
+      PermitRootLogin no
+    dest: /etc/ssh/sshd_config.d/10-fleet.conf
+    owner: root
+    group: root
+    mode: "0600"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Restart SSH
