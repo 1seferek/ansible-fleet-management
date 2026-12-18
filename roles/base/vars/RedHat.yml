@@ -1,0 +1,6 @@
+---
+base_firewall_packages:
+  - firewalld
+  - python3-firewall
+base_chrony_service: chronyd
+base_ssh_service: sshd
