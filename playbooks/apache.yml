@@ -1,0 +1,5 @@
+---
+- name: Deploy Apache
+  hosts: apache
+  roles:
+    - apache
