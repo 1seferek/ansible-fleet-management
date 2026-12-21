@@ -4,7 +4,7 @@ Ansible-based management of a mixed Linux fleet (AlmaLinux 9/10, RHEL 9, Ubuntu 
 
 Part of my engineering thesis: *"Techniki zarządzania serwerami wirtualnymi opartymi o system Linux na przykładzie małej organizacji"* (Management techniques for Linux-based virtual servers in a small organization).
 
-> Work in progress. The lab, the management account and RHEL registration are done; configuration roles are next.
+> Work in progress. The lab, the base configuration and admin accounts are done; Apache, patching and logging are next.
 
 ## Scope
 
@@ -17,10 +17,11 @@ Done for now:
 - RHEL registration with an activation key is stored in Ansible Vault
 - CI: yamllint, syntax check and ansible-lint on every pull request, pinned tool and collection versions
 - Versioned releases (Git tags) deployed to production from the control node
+- Base configuration role: time sync, firewall, SELinux, SSH settings, common packages
+- Admin accounts role: accounts, SSH keys, passwordless sudo group, account removal
 
 Planned:
 
-- Base configuration role (time, packages, admin accounts, firewall, SSH, SELinux)
 - Apache on selected nodes
 - Patch management, test before production
 - Centralized logging and audit (rsyslog, auditd) on a dedicated log server
@@ -60,8 +61,12 @@ Ansible runs from a dedicated control node (RHEL 10). VMs run on a Windows host 
 │       └── rhel9/              vars.yml + vault.yml (encrypted)
 ├── playbooks/
 │   ├── bootstrap.yml           management account
-│   └── register_rhel.yml       RHEL registration
+│   ├── register_rhel.yml       RHEL registration
+│   ├── base.yml                base configuration
+│   └── admins.yml              admin accounts
 ├── roles/
+│   ├── base/
+│   └── admins/
 ├── vagrant/
 │   ├── Vagrantfile
 │   └── rhel9-blueprint.toml    RHEL 9 box blueprint
@@ -95,6 +100,8 @@ New nodes (on the control node):
 ```bash
 ansible-playbook playbooks/bootstrap.yml
 ansible-playbook playbooks/register_rhel.yml
+ansible-playbook playbooks/base.yml
+ansible-playbook playbooks/admins.yml
 ```
 
 `bootstrap.yml` connects as `vagrant` and creates the `ansible` account; everything else runs as `ansible`. The vault password is read from the file set in `ANSIBLE_VAULT_PASSWORD_FILE` and is not stored in the repository.
@@ -118,3 +125,5 @@ ansible-playbook -i inventory/prod.ini playbooks/<playbook>.yml
 |--------|--------------------------------------|
 | v0.1.0 | Management account bootstrap         |
 | v0.2.0 | RHEL registration with Ansible Vault |
+| v0.3.0 | Base configuration role              |
+| v0.4.0 | Admin accounts role                  |

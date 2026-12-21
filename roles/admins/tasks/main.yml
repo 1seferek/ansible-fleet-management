@@ -1,0 +1,43 @@
+---
+- name: Create admin group
+  ansible.builtin.group:
+    name: "{{ admins_group }}"
+    state: present
+
+- name: Allow admin group to use sudo without password
+  ansible.builtin.copy:
+    content: "%{{ admins_group }} ALL=(ALL) NOPASSWD: ALL\n"
+    dest: "/etc/sudoers.d/{{ admins_group }}"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -csf %s
+
+- name: Create admin accounts
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    shell: /bin/bash
+    groups: "{{ admins_group }}"
+    append: true
+    state: present
+  loop: "{{ admin_users | selectattr('state', 'equalto', 'present') }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Install admin public keys
+  ansible.posix.authorized_key:
+    user: "{{ item.name }}"
+    key: "{{ item.key }}"
+    exclusive: true
+  loop: "{{ admin_users | selectattr('state', 'equalto', 'present') }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Remove former admin accounts
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    state: absent
+    remove: true
+  loop: "{{ admin_users | selectattr('state', 'equalto', 'absent') }}"
+  loop_control:
+    label: "{{ item.name }}"

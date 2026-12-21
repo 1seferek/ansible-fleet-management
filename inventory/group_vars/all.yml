@@ -4,3 +4,11 @@ ansible_become: true
 
 logserver_address: 192.168.56.30
 management_pubkey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO4J5v5kJRBVmFwJ1yUxHUib+qGI5V7ide0OHs2aheIy seferek@controlnode"
+
+admin_users:
+  - name: jkowalski
+    key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMCs6AqdeycE7sU4s1LxxTcpT7g56GAdEYrTcpplbC0r jkowalski@lab"
+    state: present
+  - name: anowak
+    key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKFp4aXR38c4LT9trfp51haf8oghN21FmUaCHtdwyBqP anowak@lab"
+    state: present
