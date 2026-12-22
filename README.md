@@ -4,7 +4,7 @@ Ansible-based management of a mixed Linux fleet (AlmaLinux 9/10, RHEL 9, Ubuntu 
 
 Part of my engineering thesis: *"Techniki zarządzania serwerami wirtualnymi opartymi o system Linux na przykładzie małej organizacji"* (Management techniques for Linux-based virtual servers in a small organization).
 
-> Work in progress. The lab, the base configuration, admin accounts and Apache are done; patching and logging are next.
+> Work in progress. The lab, the base configuration, admin accounts, Apache and central logging are done; patching is next.
 
 ## Scope
 
@@ -20,11 +20,11 @@ Done for now:
 - Base configuration role: time sync, firewall, SELinux, SSH settings, common packages
 - Admin accounts role: accounts, SSH keys, passwordless sudo group, account removal
 - Apache role on the apache group: test page from a template, HTTP allowed in the firewall
+- Central logging and audit: rsyslog forwarding over TCP to the log server (one directory per host), auditd rules forwarded to syslog
 
 Planned:
 
 - Patch management, test before production
-- Centralized logging and audit (rsyslog, auditd) on a dedicated log server
 
 ## Lab environment
 
@@ -64,11 +64,14 @@ Ansible runs from a dedicated control node (RHEL 10). VMs run on a Windows host 
 │   ├── register_rhel.yml       RHEL registration
 │   ├── base.yml                base configuration
 │   ├── admins.yml              admin accounts
-│   └── apache.yml              Apache on the apache group
+│   ├── apache.yml              Apache on the apache group
+│   └── logging.yml             central logging and audit
 ├── roles/
 │   ├── base/
 │   ├── admins/
-│   └── apache/
+│   ├── apache/
+│   ├── rsyslog/
+│   └── auditd/
 ├── vagrant/
 │   ├── Vagrantfile
 │   └── rhel9-blueprint.toml    RHEL 9 box blueprint
@@ -105,6 +108,7 @@ ansible-playbook playbooks/register_rhel.yml
 ansible-playbook playbooks/base.yml
 ansible-playbook playbooks/admins.yml
 ansible-playbook playbooks/apache.yml
+ansible-playbook playbooks/logging.yml
 ```
 
 `bootstrap.yml` connects as `vagrant` and creates the `ansible` account; everything else runs as `ansible`. The vault password is read from the file set in `ANSIBLE_VAULT_PASSWORD_FILE` and is not stored in the repository.
@@ -131,3 +135,4 @@ ansible-playbook -i inventory/prod.ini playbooks/<playbook>.yml
 | v0.3.0 | Base configuration role              |
 | v0.4.0 | Admin accounts role                  |
 | v0.5.0 | Apache role                          |
+| v0.6.0 | Central logging and audit            |
