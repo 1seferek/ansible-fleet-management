@@ -1,0 +1,6 @@
+---
+- name: Configure central logging and audit
+  hosts: all
+  roles:
+    - rsyslog
+    - auditd

@@ -1,0 +1,35 @@
+---
+- name: Forward all logs to the log server
+  ansible.builtin.template:
+    src: forward.conf.j2
+    dest: /etc/rsyslog.d/90-forward.conf
+    owner: root
+    group: root
+    mode: "0644"
+  when: "'logservers' not in group_names"
+  notify: Restart rsyslog
+
+- name: Receive logs from the nodes
+  ansible.builtin.template:
+    src: remote.conf.j2
+    dest: /etc/rsyslog.d/10-remote.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/sbin/rsyslogd -N1 -f %s
+  when: "'logservers' in group_names"
+  notify: Restart rsyslog
+
+- name: Allow syslog over TCP in firewalld
+  ansible.posix.firewalld:
+    port: "{{ rsyslog_port }}/tcp"
+    permanent: true
+    immediate: true
+    state: enabled
+  when: "'logservers' in group_names"
+
+- name: Enable and start rsyslog
+  ansible.builtin.service:
+    name: rsyslog
+    state: started
+    enabled: true
