@@ -1,0 +1,1 @@
+*.* action(type="omfwd" target="{{ logserver_address }}" port="{{ rsyslog_port }}" protocol="tcp" queue.type="linkedList" queue.filename="fwd_logserver" queue.saveOnShutdown="on" action.resumeRetryCount="-1")

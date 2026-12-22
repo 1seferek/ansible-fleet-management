@@ -1,0 +1,45 @@
+---
+- name: Load distribution variables
+  ansible.builtin.include_vars:
+    file: "{{ ansible_facts['os_family'] }}.yml"
+
+- name: Update apt cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: Install audit packages
+  ansible.builtin.package:
+    name: "{{ auditd_packages }}"
+    state: present
+
+- name: Install audit rules package on EL10
+  ansible.builtin.package:
+    name: audit-rules
+    state: present
+  when:
+    - ansible_facts['os_family'] == "RedHat"
+    - ansible_facts['distribution_major_version'] | int >= 10
+
+- name: Enable and start auditd
+  ansible.builtin.service:
+    name: auditd
+    state: started
+    enabled: true
+
+- name: Deploy audit rules
+  ansible.builtin.copy:
+    src: 50-fleet.rules
+    dest: /etc/audit/rules.d/50-fleet.rules
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Load audit rules
+
+- name: Forward audit events to syslog
+  ansible.builtin.lineinfile:
+    path: /etc/audit/plugins.d/syslog.conf
+    regexp: '^active\s*='
+    line: active = yes
+  notify: Restart auditd

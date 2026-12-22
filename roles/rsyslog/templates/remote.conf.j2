@@ -1,0 +1,6 @@
+template(name="RemoteLogs" type="string" string="/var/log/remote/%HOSTNAME%/%PROGRAMNAME%.log")
+ruleset(name="remote") {
+  action(type="omfile" dynaFile="RemoteLogs")
+}
+module(load="imtcp")
+input(type="imtcp" port="{{ rsyslog_port }}" ruleset="remote")
