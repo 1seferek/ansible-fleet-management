@@ -17,7 +17,7 @@ Done for now:
 - RHEL registration with an activation key is stored in Ansible Vault
 - CI: yamllint, syntax check and ansible-lint on every pull request, pinned tool and collection versions
 - Versioned releases (Git tags) deployed to production from the control node
-- Base configuration role: time sync, firewall, SELinux, SSH settings, common packages
+- Base configuration role: time sync, UTC time zone, firewall, SELinux, SSH settings, common packages
 - Admin accounts role: accounts, SSH keys, passwordless sudo group, account removal
 - Apache role on the apache group: test page from a template, HTTP allowed in the firewall
 - Central logging and audit: rsyslog forwarding over TCP to the log server (one directory per host), auditd rules forwarded to syslog
@@ -136,3 +136,4 @@ ansible-playbook -i inventory/prod.ini playbooks/<playbook>.yml
 | v0.4.0 | Admin accounts role                  |
 | v0.5.0 | Apache role                          |
 | v0.6.0 | Central logging and audit            |
+| v0.7.0 | UTC time zone in the base role       |
