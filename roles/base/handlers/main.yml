@@ -3,3 +3,8 @@
   ansible.builtin.service:
     name: "{{ base_ssh_service }}"
     state: restarted
+
+- name: Restart rsyslog after time zone change
+  ansible.builtin.service:
+    name: rsyslog
+    state: restarted
