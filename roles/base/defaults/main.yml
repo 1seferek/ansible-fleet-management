@@ -3,3 +3,5 @@ base_packages:
   - chrony
   - bash-completion
   - tmux
+
+base_timezone: UTC
